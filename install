@@ -1,22 +1,31 @@
 #!/bin/zsh
 
-# Install everything: Homebrew first, then every topic's install script.
-# Safe to re-run.
+# Install everything for a Linux (Ubuntu/Debian) server: apt packages first,
+# then every topic's install script. Safe to re-run.
+# Needs zsh and git already: sudo apt install -y zsh git
 
 set -e
 
 export DOTFILES_ROOT=${0:A:h}
 source "$DOTFILES_ROOT/lib/log"
 
-# homebrew goes first, other topics depend on it
-scripts=($DOTFILES_ROOT/homebrew/install(N) $DOTFILES_ROOT/*/install(N))
-typeset -U scripts
+info "apt packages"
+sudo apt-get update -qq
+sudo apt-get install -y curl unzip build-essential ripgrep fd-find zoxide eza bat dnsutils
 
-for script in $scripts; do
+# Ubuntu ships bat and fd under other names
+mkdir -p ~/.local/bin
+[[ -x /usr/bin/batcat ]] && ln -sf /usr/bin/batcat ~/.local/bin/bat
+[[ -x /usr/bin/fdfind ]] && ln -sf /usr/bin/fdfind ~/.local/bin/fd
+
+for script in $DOTFILES_ROOT/*/install(N); do
   info "${script:h:t}"
   zsh "$script"
-  # pick up a freshly installed brew before the next topic runs
-  [[ -x /opt/homebrew/bin/brew ]] && eval "$(/opt/homebrew/bin/brew shellenv)"
 done
+
+if [[ $SHELL != */zsh ]]; then
+  info "setting zsh as login shell"
+  chsh -s "$(command -v zsh)"
+fi
 
 success "install done, run ./sync to link config files"

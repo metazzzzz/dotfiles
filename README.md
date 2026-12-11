@@ -1,17 +1,20 @@
-# dotfiles
+# dotfiles (linux-server)
 
-My macOS setup: zsh, Homebrew packages and app configs.
+Minimal setup for an Ubuntu/Debian server: zsh and Neovim only.
+The full macOS setup lives on the `main` branch.
 
 ## Setup
 
 ```sh
-git clone https://github.com/Sokmeta-Reth/dotfiles.git ~/.dotfiles
+sudo apt install -y zsh git
+git clone -b linux-server https://github.com/Sokmeta-Reth/dotfiles.git ~/.dotfiles
 cd ~/.dotfiles
 ./install
 ./sync
 ```
 
-Then restart the terminal and set its font to `MesloLGS NF`.
+Then log out and back in to start zsh. No fonts are needed on the server: set
+`MesloLGS NF` in the terminal you connect from.
 
 ## Shell
 
@@ -27,11 +30,10 @@ Prompt is [Powerlevel10k](https://github.com/romkatv/powerlevel10k), config in `
 
 | Command     | What it does                                                                  |
 | ----------- | ----------------------------------------------------------------------------- |
-| `./install` | Installs Homebrew, everything in `homebrew/Brewfile`, then runs each `<topic>/install` |
+| `./install` | Installs apt packages, runs each `<topic>/install` (zinit, fzf, Neovim), sets zsh as login shell |
 | `./sync`    | Symlinks every file listed in `<topic>/links`. Existing files are moved to `~/.dotfiles-backup/` |
-| `./dump`    | Writes installed Homebrew packages back to `homebrew/Brewfile`                |
 
-All three are safe to re-run.
+Both are safe to re-run. Re-running `./install` also upgrades Neovim and fzf.
 
 ## Structure
 
@@ -39,10 +41,8 @@ Each folder is a topic. A topic can have any of these files:
 
 | File       | Used by    | Purpose                                         |
 | ---------- | ---------- | ----------------------------------------------- |
-| `install`  | `./install` | One-time setup (clone a plugin, download fonts) |
+| `install`  | `./install` | One-time setup (clone a plugin, download a binary) |
 | `links`    | `./sync`    | `<file> <destination>` per line                 |
 | `path`     | zshrc      | PATH and environment variables                  |
 | `alias`    | zshrc      | Aliases                                         |
 | `function` | zshrc      | Shell functions                                 |
-
-To add a new tool, create a folder for it and drop in whichever files it needs.

@@ -1,0 +1,27 @@
+#!/bin/zsh
+
+# Neovim from the official release build (apt's version is too old for the plugins).
+# Installed to ~/.local/nvim, linked to ~/.local/bin/nvim. Re-run to upgrade.
+
+set -e
+source "$DOTFILES_ROOT/lib/log"
+
+case $(uname -m) in
+  x86_64)        arch=x86_64 ;;
+  aarch64|arm64) arch=arm64 ;;
+  *) error "unsupported architecture: $(uname -m)"; exit 1 ;;
+esac
+
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+
+curl -fLsS -o "$tmp/nvim.tar.gz" \
+  "https://github.com/neovim/neovim/releases/latest/download/nvim-linux-$arch.tar.gz"
+tar -xzf "$tmp/nvim.tar.gz" -C "$tmp"
+
+rm -rf ~/.local/nvim
+mv "$tmp/nvim-linux-$arch" ~/.local/nvim
+mkdir -p ~/.local/bin
+ln -sf ~/.local/nvim/bin/nvim ~/.local/bin/nvim
+
+success "$(~/.local/bin/nvim --version | head -1)"

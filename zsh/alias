@@ -18,12 +18,9 @@ alias lsd="eza -lAhF --only-dirs"
 alias lsf="eza -lAhF --only-files --show-symlinks"
 alias lst="eza -T --group-directories-first" # tree view (specify depth -L=xxx)
 
-# IP
-alias ip="dig +short myip.opendns.com @resolver1.opendns.com"
-alias localip="ipconfig getifaddr en0"
-
-# Recursively delete `.DS_Store` files
-alias cleanup="find . -type f -name '*.DS_Store' -ls -delete"
+# IP (named myip so it doesn't shadow Linux's `ip`)
+alias myip="dig +short myip.opendns.com @resolver1.opendns.com"
+alias localip="hostname -I | cut -d' ' -f1"
 
 # bat
 alias cat="bat"
